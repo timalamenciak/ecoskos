@@ -1,0 +1,33 @@
+@prefix ecoskos-meta: <https://w3id.org/ecoskos/meta#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# Lifecycle statuses and the few local properties the vocabulary needs.
+
+ecoskos-meta:statusScheme a skos:ConceptScheme ;
+    skos:prefLabel "ecoskos term lifecycle"@en .
+
+ecoskos-meta:proposed a skos:Concept ; skos:inScheme ecoskos-meta:statusScheme ;
+    skos:prefLabel "proposed"@en ;
+    skos:definition "Minted and usable in annotation; not yet submitted upstream."@en .
+
+ecoskos-meta:submitted a skos:Concept ; skos:inScheme ecoskos-meta:statusScheme ;
+    skos:prefLabel "submitted"@en ;
+    skos:definition "A new-term request is open in the target ontology (linked via rdfs:seeAlso)."@en .
+
+ecoskos-meta:accepted a skos:Concept ; skos:inScheme ecoskos-meta:statusScheme ;
+    skos:prefLabel "accepted upstream"@en ;
+    skos:definition "The target ontology has minted an equivalent term (linked via skos:exactMatch). The prototype term is deprecated and replaced by the upstream IRI."@en .
+
+ecoskos-meta:deprecated a skos:Concept ; skos:inScheme ecoskos-meta:statusScheme ;
+    skos:prefLabel "deprecated"@en ;
+    skos:definition "No longer to be used, for example merged into another prototype term. Must name a replacement unless rejected outright."@en .
+
+ecoskos-meta:rejected a skos:Concept ; skos:inScheme ecoskos-meta:statusScheme ;
+    skos:prefLabel "rejected"@en ;
+    skos:definition "Upstream declined the term and EcoWeaver has decided not to keep it. Deprecated with an explanatory skos:changeNote."@en .
+
+ecoskos-meta:targetOntology a owl:AnnotationProperty ;
+    rdfs:label "target ontology"@en ;
+    rdfs:comment "OBO/ontology prefix where this term should eventually live, e.g. ENVO, PATO, RO, ELMO."@en .

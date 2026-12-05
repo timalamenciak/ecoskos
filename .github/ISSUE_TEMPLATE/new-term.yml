@@ -1,0 +1,62 @@
+name: New term request
+description: Propose an ecoskos prototype term EcoWeaver needs that no ontology has yet
+title: "[term] "
+labels: ["new term"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before requesting, search [OLS](https://www.ebi.ac.uk/ols4/) for the concept. If something close exists, list it below so we can decide whether to reuse it or request a change upstream instead.
+  - type: input
+    id: label
+    attributes:
+      label: Preferred label
+      description: Lowercase unless a proper noun.
+      placeholder: garlic mustard invasion front
+    validations:
+      required: true
+  - type: textarea
+    id: definition
+    attributes:
+      label: Definition
+      description: "Genus–differentia form: A <parent concept> that <what makes it distinct>."
+    validations:
+      required: true
+  - type: input
+    id: synonyms
+    attributes:
+      label: Synonyms
+      description: Comma-separated.
+  - type: textarea
+    id: near
+    attributes:
+      label: Closest existing terms
+      description: CURIEs or links for anything close (e.g. ENVO:NNNNNNN), and why each doesn't fit.
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: Where should this eventually live?
+      options: [ENVO, PATO, RO, ELMO, UBERON, NCBITaxon, OBI, BFO-aligned other, "Not sure"]
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where did you need it?
+      description: DOI, Loom document id, or WARP slot.
+    validations:
+      required: true
+  - type: input
+    id: orcid
+    attributes:
+      label: Your ORCID
+      placeholder: https://orcid.org/0000-0000-0000-0000
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Usage notes for annotators
+      description: When to use it and when not to.

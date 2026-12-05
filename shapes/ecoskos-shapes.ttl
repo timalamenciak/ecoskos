@@ -1,0 +1,101 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+@prefix ecoskos-meta: <https://w3id.org/ecoskos/meta#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix adms: <http://www.w3.org/ns/adms#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+ecoskos-meta:ConceptShape a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:property [
+        sh:path skos:inScheme ; sh:hasValue <https://w3id.org/ecoskos/scheme> ;
+        sh:message "Concept must be skos:inScheme the ecoskos scheme." ;
+    ] , [
+        sh:path skos:prefLabel ; sh:minCount 1 ; sh:uniqueLang true ; sh:datatype rdf:langString ;
+        sh:message "Exactly one language-tagged skos:prefLabel per language is required." ;
+    ] , [
+        sh:path skos:definition ; sh:minCount 1 ; sh:datatype rdf:langString ;
+        sh:message "A language-tagged skos:definition is required." ;
+    ] , [
+        sh:path dct:created ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "dct:created (xsd:date) is required." ;
+    ] , [
+        sh:path dct:creator ; sh:minCount 1 ; sh:nodeKind sh:IRI ;
+        sh:message "dct:creator must be an IRI (ORCID preferred)." ;
+    ] , [
+        sh:path adms:status ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( ecoskos-meta:proposed ecoskos-meta:submitted ecoskos-meta:accepted ecoskos-meta:deprecated ecoskos-meta:rejected ) ;
+        sh:message "adms:status must be one lifecycle status." ;
+    ] .
+
+# submitted -> must link the upstream request
+ecoskos-meta:SubmittedShape a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:sparql [
+        sh:message "Status 'submitted' requires rdfs:seeAlso pointing to the upstream issue." ;
+        sh:select """
+            PREFIX adms: <http://www.w3.org/ns/adms#>
+            PREFIX ecoskos-meta: <https://w3id.org/ecoskos/meta#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT $this WHERE {
+              $this adms:status ecoskos-meta:submitted .
+              FILTER NOT EXISTS { $this rdfs:seeAlso ?issue }
+            }""" ;
+    ] .
+
+# accepted -> exactMatch + deprecated + replacedBy
+ecoskos-meta:AcceptedShape a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:sparql [
+        sh:message "Status 'accepted' requires skos:exactMatch, owl:deprecated true and dct:isReplacedBy the upstream IRI." ;
+        sh:select """
+            PREFIX adms: <http://www.w3.org/ns/adms#>
+            PREFIX ecoskos-meta: <https://w3id.org/ecoskos/meta#>
+            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+            PREFIX owl:  <http://www.w3.org/2002/07/owl#>
+            PREFIX dct:  <http://purl.org/dc/terms/>
+            SELECT $this WHERE {
+              $this adms:status ecoskos-meta:accepted .
+              FILTER (
+                NOT EXISTS { $this skos:exactMatch ?m } ||
+                NOT EXISTS { $this owl:deprecated true } ||
+                NOT EXISTS { $this dct:isReplacedBy ?r }
+              )
+            }""" ;
+    ] .
+
+# deprecated -> owl:deprecated + replacement
+ecoskos-meta:DeprecatedShape a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:sparql [
+        sh:message "Status 'deprecated' requires owl:deprecated true and dct:isReplacedBy." ;
+        sh:select """
+            PREFIX adms: <http://www.w3.org/ns/adms#>
+            PREFIX ecoskos-meta: <https://w3id.org/ecoskos/meta#>
+            PREFIX owl:  <http://www.w3.org/2002/07/owl#>
+            PREFIX dct:  <http://purl.org/dc/terms/>
+            SELECT $this WHERE {
+              $this adms:status ecoskos-meta:deprecated .
+              FILTER ( NOT EXISTS { $this owl:deprecated true } || NOT EXISTS { $this dct:isReplacedBy ?r } )
+            }""" ;
+    ] .
+
+# rejected -> owl:deprecated + changeNote
+ecoskos-meta:RejectedShape a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:sparql [
+        sh:message "Status 'rejected' requires owl:deprecated true and a skos:changeNote explaining why." ;
+        sh:select """
+            PREFIX adms: <http://www.w3.org/ns/adms#>
+            PREFIX ecoskos-meta: <https://w3id.org/ecoskos/meta#>
+            PREFIX owl:  <http://www.w3.org/2002/07/owl#>
+            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+            SELECT $this WHERE {
+              $this adms:status ecoskos-meta:rejected .
+              FILTER ( NOT EXISTS { $this owl:deprecated true } || NOT EXISTS { $this skos:changeNote ?n } )
+            }""" ;
+    ] .

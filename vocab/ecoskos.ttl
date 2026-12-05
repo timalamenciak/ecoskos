@@ -1,0 +1,35 @@
+@prefix adms: <http://www.w3.org/ns/adms#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix ecoskos: <https://w3id.org/ecoskos/ECOSKOS_> .
+@prefix ecoskos-meta: <https://w3id.org/ecoskos/meta#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/ecoskos/scheme> a skos:ConceptScheme ;
+    dct:description "Staging vocabulary for terms EcoWeaver needs that do not yet exist in a suitable ontology. Terms are intended to be upstreamed and then deprecated in favour of the upstream IRI."@en ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
+    dct:title "ecoskos: EcoWeaver prototype vocabulary"@en ;
+    owl:versionInfo "0.1.0" ;
+    skos:prefLabel "ecoskos"@en .
+
+ecoskos:0000001 a skos:Concept ;
+    dct:created "2026-12-04"^^xsd:date ;
+    dct:creator <https://orcid.org/0000-0000-0000-0000> ;
+    dct:source "Gap found while annotating <DOI or Loom document id>" ;
+    skos:definition "A placeholder concept showing the required and optional fields. Delete before the first real release."@en ;
+    skos:inScheme <https://w3id.org/ecoskos/scheme> ;
+    skos:prefLabel "example prototype term"@en ;
+    skos:scopeNote "Use only as a template."@en ;
+    adms:status ecoskos-meta:proposed ;
+    ecoskos-meta:targetOntology "ENVO" .
+
+ecoskos:0000002 a skos:Concept ;
+    dct:created "2026-12-04"^^xsd:date ;
+    dct:creator <https://orcid.org/0000-0000-0000-0000> ;
+    dct:isReplacedBy ecoskos:0000001 ;
+    owl:deprecated true ;
+    skos:definition "A placeholder showing how a merged or upstreamed term is deprecated, never deleted."@en ;
+    skos:inScheme <https://w3id.org/ecoskos/scheme> ;
+    skos:prefLabel "example duplicate term"@en ;
+    adms:status ecoskos-meta:deprecated .

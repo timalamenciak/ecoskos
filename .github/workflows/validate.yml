@@ -1,0 +1,23 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python scripts/ecoskos.py validate
+      - name: Check canonical formatting
+        run: |
+          python scripts/ecoskos.py fmt
+          git diff --exit-code vocab/ || (echo "Run 'make fmt' and commit." && exit 1)
+      - name: Build artifacts (smoke test)
+        run: python scripts/ecoskos.py export --version ci

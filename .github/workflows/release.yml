@@ -1,0 +1,31 @@
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Export
+        run: python scripts/ecoskos.py export --version "${GITHUB_REF_NAME#v}"
+      - name: Bundle staging reports
+        run: cd build && zip -r staging.zip staging
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/ecoskos.ttl
+            build/ecoskos.jsonld
+            build/loom.json
+            build/ecoskos.yaml
+            build/mappings.sssom.tsv
+            build/staging.zip
